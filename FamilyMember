@@ -1,0 +1,122 @@
+import java.util.*;
+
+/* Class for family member */
+class FamilyMember {
+  String name;
+  String gender;
+  FamilyMember parent;
+  List<FamilyMember> children;
+
+  public FamilyMember(String name, String gender) {
+    this.name = name;
+    this.gender = gender;
+    this.children = new ArrayList<>();
+  }
+
+  // Add child in lexicographical order
+  public void addChild(FamilyMember child) {
+    children.add(child);
+    children.sort(Comparator.comparing(c -> c.name));
+  }
+}
+
+/* Family Tree */
+class FamilyTree {
+  private FamilyMember root;
+  private Map<String, FamilyMember> members = new HashMap<>();
+
+  // Add root
+  public void addRoot(String name, String gender) {
+    if (root != null) {
+      System.out.println("Root already exists!");
+      return;
+    }
+    root = new FamilyMember(name, gender);
+    members.put(name, root);
+  }
+
+  // Add member
+  public void addMember(String childName, String gender, String parentName) {
+    if (!members.containsKey(parentName)) {
+      System.out.println("Parent does not exist!");
+      return;
+    }
+    if (members.containsKey(childName)) {
+      System.out.println("Member already exists!");
+      return;
+    }
+
+    FamilyMember parent = members.get(parentName);
+    FamilyMember child = new FamilyMember(childName, gender);
+    child.parent = parent;
+    parent.addChild(child);
+    members.put(childName, child);
+  }
+
+  // Get nth generation
+  public void getNthGeneration(int n) {
+    if (root == null) {
+      System.out.println("Tree is empty!");
+      return;
+    }
+
+    Queue<FamilyMember> queue = new LinkedList<>();
+    queue.add(root);
+    int level = 0;
+
+    while (!queue.isEmpty()) {
+      int size = queue.size();
+
+      if (level == n) {
+        System.out.print("People in generation " + n + ": ");
+        for (FamilyMember m : queue)
+          System.out.print(m.name + " ");
+        System.out.println();
+        return;
+      }
+
+      for (int i = 0; i < size; i++) {
+        FamilyMember curr = queue.poll();
+        queue.addAll(curr.children);
+      }
+      level++;
+    }
+    System.out.println("Generation not found!");
+  }
+}
+
+/* Main class */
+public class Main {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    FamilyTree tree = new FamilyTree();
+
+    System.out.print("Enter ROOT name: ");
+    String rootName = sc.nextLine();
+    System.out.print("Enter ROOT gender: ");
+    String rootGender = sc.nextLine();
+    tree.addRoot(rootName, rootGender);
+
+    System.out.print("Enter number of members to add: ");
+    int n = sc.nextInt();
+    sc.nextLine();
+
+    for (int i = 0; i < n; i++) {
+      System.out.println("\nEnter member details:");
+      System.out.print("Name: ");
+      String name = sc.nextLine();
+      System.out.print("Gender: ");
+      String gender = sc.nextLine();
+      System.out.print("Parent name: ");
+      String parent = sc.nextLine();
+
+      tree.addMember(name, gender, parent);
+    }
+
+    System.out.print("\nEnter generation number: ");
+    int gen = sc.nextInt();
+    tree.getNthGeneration(gen);
+
+    sc.close();
+  }
+}
